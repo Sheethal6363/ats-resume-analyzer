@@ -1,0 +1,153 @@
+﻿{% extends "base.html" %}
+{% block title %}Dashboard — ResumeAI{% endblock %}
+
+{% block content %}
+<div class="container" style="padding:2.5rem 0">
+
+  <!-- Welcome Header -->
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div>
+      <h1 style="font-size:1.7rem;font-weight:800;margin-bottom:0.2rem">
+        Hello, <span class="gradient-text">{{ current_user.username }}</span> 👋
+      </h1>
+      <p style="color:var(--text-secondary);font-size:0.9rem">
+        Upload a resume below to get your AI-powered analysis.
+      </p>
+    </div>
+    <a href="{{ url_for('dashboard.history') }}" class="btn-outline-gradient">
+      📜 View History
+    </a>
+  </div>
+
+  <!-- Stats Row -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="glass-card" style="padding:1.2rem;text-align:center">
+        <div style="font-size:2rem;font-weight:900" class="gradient-text"
+             data-countup="{{ total_analyses }}">0</div>
+        <div style="font-size:0.78rem;color:var(--text-muted)">Analyses Done</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="glass-card" style="padding:1.2rem;text-align:center">
+        <div style="font-size:2rem;font-weight:900" class="gradient-text"
+             data-countup="{{ best_score }}">0</div>
+        <div style="font-size:0.78rem;color:var(--text-muted)">Best Score</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="glass-card" style="padding:1.2rem;text-align:center">
+        <div style="font-size:2rem;font-weight:900" class="gradient-text">PDF+DOCX</div>
+        <div style="font-size:0.78rem;color:var(--text-muted)">Supported</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="glass-card" style="padding:1.2rem;text-align:center">
+        <div style="font-size:2rem;font-weight:900" class="gradient-text">5MB</div>
+        <div style="font-size:0.78rem;color:var(--text-muted)">Max File Size</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Upload Form -->
+    <div class="col-lg-7">
+      <div class="glass-card">
+        <h2 class="section-title">📤 Upload Your Resume</h2>
+
+        <form method="POST" action="{{ url_for('resume.upload') }}"
+              enctype="multipart/form-data" id="upload-form">
+
+          <!-- Drag-drop upload zone -->
+          <div class="upload-zone" id="upload-zone">
+            <input type="file" id="resume-file" name="resume"
+                   accept=".pdf,.docx" required>
+            <span class="upload-icon">📄</span>
+            <p style="font-weight:700;font-size:1rem;margin-bottom:0.3rem">
+              Drag &amp; drop your resume here
+            </p>
+            <p style="color:var(--text-muted);font-size:0.85rem;margin-bottom:0.75rem">
+              or click to browse
+            </p>
+            <span id="file-name-label"
+                  style="color:var(--brand-primary);font-size:0.82rem;font-weight:600">
+              Supports PDF and DOCX · Max 5 MB
+            </span>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Job Description (optional) -->
+          <div class="mb-4">
+            <label for="job_description"
+                   style="font-size:0.88rem;font-weight:600;display:block;margin-bottom:0.4rem">
+              📋 Paste Job Description <span style="color:var(--text-muted);font-weight:400">(optional — for JD matching)</span>
+            </label>
+            <textarea id="job_description" name="job_description" rows="5"
+                      placeholder="Paste the full job description here to see your match score, matched keywords, and what skills are missing..."
+                      style="width:100%;padding:0.75rem 1rem;border-radius:var(--radius-sm);
+                             border:1px solid var(--border-color);background:var(--bg-secondary);
+                             color:var(--text-primary);font-size:0.88rem;resize:vertical;
+                             outline:none;transition:var(--transition);font-family:inherit;"
+                      onfocus="this.style.borderColor='var(--brand-primary)'"
+                      onblur="this.style.borderColor='var(--border-color)'"></textarea>
+          </div>
+
+          <button type="submit" id="analyze-btn" class="btn-primary-gradient w-100"
+                  style="justify-content:center;font-size:1rem;padding:0.85rem">
+            🔍 Analyse Resume
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Recent Analyses -->
+    <div class="col-lg-5">
+      <div class="glass-card h-100">
+        <h2 class="section-title">🕐 Recent Analyses</h2>
+
+        {% if recent_analyses %}
+          {% for a in recent_analyses %}
+          <div style="padding:0.9rem 0;border-bottom:1px solid var(--border-color);
+                      display:flex;align-items:center;justify-content:space-between;gap:1rem;">
+            <div style="min-width:0;flex:1">
+              <div style="font-size:0.85rem;font-weight:600;
+                          white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+                📄 {{ a.original_filename }}
+              </div>
+              <div style="font-size:0.75rem;color:var(--text-muted);margin-top:0.15rem">
+                {{ a.uploaded_at.strftime('%d %b %Y, %I:%M %p') }}
+              </div>
+            </div>
+            <div style="text-align:right;flex-shrink:0">
+              <div style="font-size:1.1rem;font-weight:900;
+                {% if a.overall_score >= 80 %}color:var(--score-excellent)
+                {% elif a.overall_score >= 65 %}color:var(--score-good)
+                {% elif a.overall_score >= 50 %}color:var(--score-average)
+                {% else %}color:var(--score-poor){% endif %}">
+                {{ a.overall_score }}<span style="font-size:0.7rem;font-weight:500">/100</span>
+              </div>
+              <a href="{{ url_for('resume.result', analysis_id=a.id) }}"
+                 style="font-size:0.75rem;color:var(--brand-primary);text-decoration:none;font-weight:600">
+                View →
+              </a>
+            </div>
+          </div>
+          {% endfor %}
+
+          <a href="{{ url_for('dashboard.history') }}"
+             style="display:block;text-align:center;margin-top:1rem;font-size:0.85rem;
+                    color:var(--brand-primary);font-weight:600;text-decoration:none">
+            View All History →
+          </a>
+        {% else %}
+          <div style="text-align:center;padding:2rem 0;color:var(--text-muted)">
+            <div style="font-size:3rem;margin-bottom:0.75rem">📭</div>
+            <p style="font-size:0.9rem">No analyses yet.<br>Upload your first resume!</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

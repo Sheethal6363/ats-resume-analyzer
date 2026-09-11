@@ -1,0 +1,36 @@
+# ============================================================
+#  AI Resume Analyzer — requirements.txt
+#  Install with:  pip install -r requirements.txt
+# ============================================================
+
+# ----- Web Framework ----------------------------------------
+Flask==3.0.3
+Flask-Login==0.6.3
+Flask-SQLAlchemy==3.1.1
+Flask-WTF==1.2.1
+Werkzeug==3.0.3
+
+# ----- Database ---------------------------------------------
+SQLAlchemy==2.0.30
+
+# ----- Resume Parsing (PDF + DOCX) --------------------------
+pdfplumber==0.11.0
+PyPDF2==3.0.1
+python-docx==1.1.2
+
+# ----- NLP / Keyword Extraction -----------------------------
+spacy==3.7.4
+nltk==3.8.1
+scikit-learn==1.4.2
+numpy==1.26.4
+
+# ----- AI / OpenAI Integration ------------------------------
+openai==1.30.1
+
+# ----- PDF Report Export ------------------------------------
+reportlab==4.2.0
+
+# ----- Utilities --------------------------------------------
+python-dotenv==1.0.1
+Pillow==10.3.0
+chardet==5.2.0

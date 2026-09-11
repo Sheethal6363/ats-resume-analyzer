@@ -1,0 +1,143 @@
+﻿{% extends "base.html" %}
+{% block title %}Analysis History — ResumeAI{% endblock %}
+
+{% block content %}
+<div class="container" style="padding:2.5rem 0">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+    <div>
+      <a href="{{ url_for('dashboard.index') }}"
+         style="color:var(--text-muted);font-size:0.85rem;text-decoration:none">
+        ← Back to Dashboard
+      </a>
+      <h1 style="font-size:1.7rem;font-weight:800;margin-top:0.3rem">📜 Analysis History</h1>
+    </div>
+  </div>
+
+  <div class="glass-card">
+    {% if pagination.items %}
+    <div style="overflow-x:auto">
+      <table class="history-table">
+        <thead>
+          <tr>
+            <th>File</th>
+            <th>Date</th>
+            <th>Score</th>
+            <th>ATS</th>
+            <th>JD Match</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in pagination.items %}
+          <tr>
+            <td>
+              <div style="font-weight:600;font-size:0.85rem">📄 {{ a.original_filename }}</div>
+              <div style="color:var(--text-muted);font-size:0.75rem">{{ a.file_type | upper }}</div>
+            </td>
+            <td style="color:var(--text-secondary)">
+              {{ a.uploaded_at.strftime('%d %b %Y') }}<br>
+              <span style="font-size:0.75rem;color:var(--text-muted)">
+                {{ a.uploaded_at.strftime('%I:%M %p') }}
+              </span>
+            </td>
+            <td>
+              <span style="font-size:1.1rem;font-weight:800;
+                {% if a.overall_score >= 80 %}color:var(--score-excellent)
+                {% elif a.overall_score >= 65 %}color:var(--score-good)
+                {% elif a.overall_score >= 50 %}color:var(--score-average)
+                {% else %}color:var(--score-poor){% endif %}">
+                {{ a.overall_score }}
+              </span>
+              <span style="color:var(--text-muted);font-size:0.75rem">/100</span>
+            </td>
+            <td>
+              <span style="font-weight:600;
+                {% if a.ats_score >= 70 %}color:var(--score-excellent)
+                {% elif a.ats_score >= 50 %}color:var(--score-average)
+                {% else %}color:var(--score-weak){% endif %}">
+                {{ a.ats_score }}%
+              </span>
+            </td>
+            <td>
+              {% if a.jd_match_score is not none %}
+              <span style="font-weight:600;
+                {% if a.jd_match_score >= 60 %}color:var(--score-excellent)
+                {% elif a.jd_match_score >= 40 %}color:var(--score-average)
+                {% else %}color:var(--score-weak){% endif %}">
+                {{ a.jd_match_score }}%
+              </span>
+              {% else %}
+              <span style="color:var(--text-muted);font-size:0.8rem">—</span>
+              {% endif %}
+            </td>
+            <td>
+              <div class="d-flex gap-2">
+                <a href="{{ url_for('resume.result', analysis_id=a.id) }}"
+                   class="btn-primary-gradient"
+                   style="padding:0.3rem 0.9rem;font-size:0.78rem">
+                  View
+                </a>
+                <form method="POST"
+                      action="{{ url_for('resume.delete', analysis_id=a.id) }}"
+                      onsubmit="return confirm('Delete this analysis?')">
+                  <button type="submit"
+                          style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);
+                                 color:#ef4444;padding:0.3rem 0.8rem;border-radius:var(--radius-sm);
+                                 font-size:0.78rem;font-weight:600;cursor:pointer;">
+                    🗑
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if pagination.pages > 1 %}
+    <div style="display:flex;justify-content:center;gap:0.5rem;margin-top:1.5rem;flex-wrap:wrap">
+      {% if pagination.has_prev %}
+      <a href="{{ url_for('dashboard.history', page=pagination.prev_num) }}"
+         class="btn-outline-gradient" style="padding:0.35rem 0.9rem;font-size:0.82rem">
+        ← Prev
+      </a>
+      {% endif %}
+      {% for p in pagination.iter_pages() %}
+        {% if p %}
+        <a href="{{ url_for('dashboard.history', page=p) }}"
+           style="padding:0.35rem 0.85rem;border-radius:var(--radius-sm);font-size:0.82rem;
+                  font-weight:600;text-decoration:none;
+                  {% if p == pagination.page %}
+                    background:var(--brand-primary);color:#fff;
+                  {% else %}
+                    background:var(--bg-card);color:var(--text-secondary);border:1px solid var(--border-color);
+                  {% endif %}">
+          {{ p }}
+        </a>
+        {% else %}
+        <span style="padding:0.35rem 0.5rem;color:var(--text-muted)">…</span>
+        {% endif %}
+      {% endfor %}
+      {% if pagination.has_next %}
+      <a href="{{ url_for('dashboard.history', page=pagination.next_num) }}"
+         class="btn-outline-gradient" style="padding:0.35rem 0.9rem;font-size:0.82rem">
+        Next →
+      </a>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div style="text-align:center;padding:3rem 0;color:var(--text-muted)">
+      <div style="font-size:4rem;margin-bottom:1rem">📭</div>
+      <p style="font-size:1rem;margin-bottom:1rem">No analyses yet.</p>
+      <a href="{{ url_for('dashboard.index') }}" class="btn-primary-gradient">
+        Upload Your First Resume
+      </a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

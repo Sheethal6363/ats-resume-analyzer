@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign Up - NextGen AI Assistant{% endblock %}
+
+{% block content %}
+<div class="auth-container d-flex align-items-center justify-content-center min-vh-100 py-5">
+    <div class="container max-w-450">
+        <div class="text-center mb-4">
+            <a href="{{ url_for('views.landing') }}" class="d-inline-flex align-items-center gap-2 text-decoration-none mb-3">
+                <div class="brand-icon">
+                    <i class="fa-solid fa-brain-circuit"></i>
+                </div>
+                <span class="brand-text fs-3">NextGen <span class="text-gradient">AI</span></span>
+            </a>
+            <h3 class="fw-bold">Create an Account</h3>
+            <p class="text-secondary small">Start chatting with your intelligent AI companion in seconds</p>
+        </div>
+
+        <div class="glass-card p-4 rounded-4 shadow-lg border border-secondary border-opacity-25 bg-body">
+            <form id="signupForm" novalidate>
+                <div class="mb-3">
+                    <label for="signupUsername" class="form-label small fw-semibold">Username</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-body-tertiary border-secondary border-opacity-25 text-secondary"><i class="fa-solid fa-user"></i></span>
+                        <input type="text" class="form-control bg-body-tertiary border-secondary border-opacity-25" id="signupUsername" placeholder="johndoe" required>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="signupEmail" class="form-label small fw-semibold">Email Address</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-body-tertiary border-secondary border-opacity-25 text-secondary"><i class="fa-solid fa-envelope"></i></span>
+                        <input type="email" class="form-control bg-body-tertiary border-secondary border-opacity-25" id="signupEmail" placeholder="name@example.com" required>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="signupPassword" class="form-label small fw-semibold">Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-body-tertiary border-secondary border-opacity-25 text-secondary"><i class="fa-solid fa-lock"></i></span>
+                        <input type="password" class="form-control bg-body-tertiary border-secondary border-opacity-25" id="signupPassword" placeholder="At least 6 characters" required>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="confirmPassword" class="form-label small fw-semibold">Confirm Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-body-tertiary border-secondary border-opacity-25 text-secondary"><i class="fa-solid fa-shield"></i></span>
+                        <input type="password" class="form-control bg-body-tertiary border-secondary border-opacity-25" id="confirmPassword" placeholder="Re-enter password" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary-gradient w-100 rounded-pill py-2 fw-semibold shadow mb-3" id="signupBtn">
+                    <span class="spinner-border spinner-border-sm me-2 d-none" id="signupSpinner"></span>
+                    Create Account
+                </button>
+            </form>
+
+            <div class="text-center pt-3 border-top border-secondary border-opacity-25">
+                <p class="small text-secondary mb-0">Already have an account? <a href="{{ url_for('views.login') }}" class="text-primary fw-semibold text-decoration-none">Log In</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+{% endblock %}

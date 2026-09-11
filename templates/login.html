@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - NextGen AI Assistant{% endblock %}
+
+{% block content %}
+<div class="auth-container d-flex align-items-center justify-content-center min-vh-100 py-5">
+    <div class="container max-w-450">
+        <div class="text-center mb-4">
+            <a href="{{ url_for('views.landing') }}" class="d-inline-flex align-items-center gap-2 text-decoration-none mb-3">
+                <div class="brand-icon">
+                    <i class="fa-solid fa-brain-circuit"></i>
+                </div>
+                <span class="brand-text fs-3">NextGen <span class="text-gradient">AI</span></span>
+            </a>
+            <h3 class="fw-bold">Welcome Back</h3>
+            <p class="text-secondary small">Log in to access your chat history and personalized settings</p>
+        </div>
+
+        <div class="glass-card p-4 rounded-4 shadow-lg border border-secondary border-opacity-25 bg-body">
+            <form id="loginForm" novalidate>
+                <div class="mb-3">
+                    <label for="loginEmail" class="form-label small fw-semibold">Email Address</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-body-tertiary border-secondary border-opacity-25 text-secondary"><i class="fa-solid fa-envelope"></i></span>
+                        <input type="email" class="form-control bg-body-tertiary border-secondary border-opacity-25" id="loginEmail" placeholder="name@example.com" required>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <label for="loginPassword" class="form-label small fw-semibold">Password</label>
+                    </div>
+                    <div class="input-group">
+                        <span class="input-group-text bg-body-tertiary border-secondary border-opacity-25 text-secondary"><i class="fa-solid fa-lock"></i></span>
+                        <input type="password" class="form-control bg-body-tertiary border-secondary border-opacity-25" id="loginPassword" placeholder="••••••••" required>
+                        <button class="btn btn-outline-secondary border-secondary border-opacity-25" type="button" id="togglePassword">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="rememberMe" checked>
+                    <label class="form-check-input-label small text-secondary" for="rememberMe">Remember me on this device</label>
+                </div>
+
+                <button type="submit" class="btn btn-primary-gradient w-100 rounded-pill py-2 fw-semibold shadow mb-3" id="loginBtn">
+                    <span class="spinner-border spinner-border-sm me-2 d-none" id="loginSpinner"></span>
+                    Log In
+                </button>
+            </form>
+
+            <div class="text-center pt-3 border-top border-secondary border-opacity-25">
+                <p class="small text-secondary mb-0">Don't have an account? <a href="{{ url_for('views.signup') }}" class="text-primary fw-semibold text-decoration-none">Sign Up</a></p>
+                <p class="small text-secondary mt-2 mb-0"><a href="{{ url_for('views.chat') }}" class="text-secondary text-decoration-none">Continue as Guest <i class="fa-solid fa-arrow-right ms-1"></i></a></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+{% endblock %}

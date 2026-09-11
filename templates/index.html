@@ -1,0 +1,299 @@
+{% extends 'base.html' %}
+
+{% block title %}NextGen AI - Your Intelligent AI Assistant{% endblock %}
+
+{% block content %}
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg sticky-top custom-navbar">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('views.landing') }}">
+            <div class="brand-icon">
+                <i class="fa-solid fa-brain-circuit"></i>
+            </div>
+            <span class="brand-text">NextGen <span class="text-gradient">AI</span></span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav mx-auto">
+                <li class="nav-item"><a class="nav-link active" href="#hero">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="#features">Features</a></li>
+                <li class="nav-item"><a class="nav-link" href="#how-it-works">How It Works</a></li>
+                <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+            </ul>
+            <div class="d-flex align-items-center gap-3">
+                <!-- Theme Toggle Button -->
+                <button class="btn btn-icon theme-toggle-btn" id="themeToggleBtn" title="Toggle Dark/Light Mode">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+                <div id="navAuthContainer" class="d-flex align-items-center gap-2">
+                    <a href="{{ url_for('views.login') }}" class="btn btn-outline-light btn-sm rounded-pill px-3">Login</a>
+                    <a href="{{ url_for('views.chat') }}" class="btn btn-primary-gradient btn-sm rounded-pill px-4">Get Started</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<section id="hero" class="hero-section py-5">
+    <div class="container">
+        <div class="row align-items-center gy-5">
+            <div class="col-lg-6">
+                <div class="hero-content">
+                    <div class="badge-pill mb-3">
+                        <i class="fa-solid fa-sparkles text-warning me-2"></i> Next-Generation AI Engine
+                    </div>
+                    <h1 class="hero-title display-4 fw-bold mb-3">
+                        Your Intelligent <span class="text-gradient">AI Assistant</span>
+                    </h1>
+                    <p class="hero-subtitle lead text-secondary mb-4">
+                        Ask questions, explore ideas, solve programming problems, and interact with AI through a simple and intelligent chat experience.
+                    </p>
+                    <div class="d-flex flex-wrap gap-3">
+                        <a href="{{ url_for('views.chat') }}" class="btn btn-primary-gradient btn-lg rounded-pill px-4 shadow-lg">
+                            <i class="fa-solid fa-paper-plane me-2"></i> Start Chatting
+                        </a>
+                        <a href="#features" class="btn btn-outline-light btn-lg rounded-pill px-4">
+                            <i class="fa-solid fa-compass me-2"></i> Explore Features
+                        </a>
+                    </div>
+
+                    <!-- Highlights Stats -->
+                    <div class="row mt-5 pt-3 border-top border-secondary border-opacity-25 text-center">
+                        <div class="col-4">
+                            <h3 class="fw-bold mb-0 text-gradient">99.9%</h3>
+                            <small class="text-secondary">Uptime</small>
+                        </div>
+                        <div class="col-4">
+                            <h3 class="fw-bold mb-0 text-gradient">&lt; 1s</h3>
+                            <small class="text-secondary">Latency</small>
+                        </div>
+                        <div class="col-4">
+                            <h3 class="fw-bold mb-0 text-gradient">24/7</h3>
+                            <small class="text-secondary">Availability</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hero Visual Preview -->
+            <div class="col-lg-6">
+                <div class="hero-visual-card position-relative">
+                    <div class="visual-glow"></div>
+                    <div class="glass-card p-4 rounded-4 shadow-lg border border-secondary border-opacity-25">
+                        <div class="d-flex align-items-center justify-content-between border-bottom border-secondary border-opacity-25 pb-3 mb-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="dot bg-danger"></span>
+                                <span class="dot bg-warning"></span>
+                                <span class="dot bg-success"></span>
+                                <span class="ms-2 small fw-semibold text-secondary">NextGen AI Assistant</span>
+                            </div>
+                            <span class="badge bg-success bg-opacity-25 text-success rounded-pill px-3">Online</span>
+                        </div>
+
+                        <!-- Chat Simulation Bubble -->
+                        <div class="chat-preview-box d-flex flex-column gap-3">
+                            <div class="preview-msg user align-self-end p-3 rounded-4 bg-primary text-white shadow-sm">
+                                <small class="d-block text-white-50 fs-xs mb-1">You</small>
+                                Can you explain Flask web framework with a Python code example?
+                            </div>
+
+                            <div class="preview-msg ai align-self-start p-3 rounded-4 bg-dark-subtle border border-secondary border-opacity-25 shadow-sm">
+                                <div class="d-flex align-items-center gap-2 mb-2 text-primary">
+                                    <i class="fa-solid fa-robot"></i>
+                                    <strong class="small">NextGen AI</strong>
+                                </div>
+                                <p class="small mb-2">Flask is a lightweight Python WSGI web framework designed to make building web apps fast and easy!</p>
+                                <div class="code-preview p-2 rounded bg-black text-success small font-monospace">
+                                    from flask import Flask<br>
+                                    app = Flask(__name__)<br>
+                                    @app.route('/')<br>
+                                    def home(): return "Hello AI!"
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Floating Badge -->
+                        <div class="floating-badge shadow-sm p-2 px-3 rounded-pill bg-body border border-secondary border-opacity-25 d-flex align-items-center gap-2">
+                            <i class="fa-solid fa-bolt text-warning"></i>
+                            <span class="small fw-bold">Context-Aware AI</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section id="features" class="py-5 bg-body-tertiary">
+    <div class="container py-4">
+        <div class="text-center max-w-700 mx-auto mb-5">
+            <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill mb-2">Features</span>
+            <h2 class="display-6 fw-bold">Everything You Need in an <span class="text-gradient">AI Companion</span></h2>
+            <p class="text-secondary">Designed with modern UI aesthetics, lightning-fast backend API, and persistent session memory.</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="feature-card p-4 rounded-4 h-100 bg-body border border-secondary border-opacity-25 transition-hover">
+                    <div class="feature-icon mb-3 text-primary fs-3">
+                        <i class="fa-solid fa-comments"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Intelligent Conversations</h5>
+                    <p class="text-secondary small mb-0">Engage in fluid, context-aware conversations that remember previous prompts within your session.</p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="feature-card p-4 rounded-4 h-100 bg-body border border-secondary border-opacity-25 transition-hover">
+                    <div class="feature-icon mb-3 text-success fs-3">
+                        <i class="fa-solid fa-gauge-high"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Fast AI Responses</h5>
+                    <p class="text-secondary small mb-0">Powered by high-performance APIs and asynchronous backend streaming for immediate answers.</p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="feature-card p-4 rounded-4 h-100 bg-body border border-secondary border-opacity-25 transition-hover">
+                    <div class="feature-icon mb-3 text-warning fs-3">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Conversation History</h5>
+                    <p class="text-secondary small mb-0">Organized history categorized by Today, Yesterday, and Older chats. Easily search, rename, or export.</p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="feature-card p-4 rounded-4 h-100 bg-body border border-secondary border-opacity-25 transition-hover">
+                    <div class="feature-icon mb-3 text-info fs-3">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Secure Architecture</h5>
+                    <p class="text-secondary small mb-0">Password hashing, environment variables, XSS protection, and secure Flask session management.</p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="feature-card p-4 rounded-4 h-100 bg-body border border-secondary border-opacity-25 transition-hover">
+                    <div class="feature-icon mb-3 text-danger fs-3">
+                        <i class="fa-solid fa-mobile-screen-button"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Responsive Design</h5>
+                    <p class="text-secondary small mb-0">Flawless user experience on Desktop, Tablet, and Mobile devices with off-canvas drawer navigation.</p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="feature-card p-4 rounded-4 h-100 bg-body border border-secondary border-opacity-25 transition-hover">
+                    <div class="feature-icon mb-3 text-purple fs-3">
+                        <i class="fa-solid fa-microphone"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Voice Input Ready</h5>
+                    <p class="text-secondary small mb-0">Speak directly to your chatbot using browser Web Speech API for hands-free interaction.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section id="how-it-works" class="py-5">
+    <div class="container py-4">
+        <div class="text-center max-w-700 mx-auto mb-5">
+            <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill mb-2">Workflow</span>
+            <h2 class="display-6 fw-bold">How It <span class="text-gradient">Works</span></h2>
+            <p class="text-secondary">Get started in 3 simple steps.</p>
+        </div>
+
+        <div class="row g-4 text-center">
+            <div class="col-md-4">
+                <div class="step-card p-4 rounded-4 bg-body border border-secondary border-opacity-25">
+                    <div class="step-number mx-auto mb-3 bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold fs-4">1</div>
+                    <h5 class="fw-bold mb-2">Ask a Question</h5>
+                    <p class="text-secondary small mb-0">Type or speak your query into the responsive chat prompt bar.</p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="step-card p-4 rounded-4 bg-body border border-secondary border-opacity-25">
+                    <div class="step-number mx-auto mb-3 bg-info text-white rounded-circle d-flex align-items-center justify-content-center fw-bold fs-4">2</div>
+                    <h5 class="fw-bold mb-2">AI Processes Request</h5>
+                    <p class="text-secondary small mb-0">Our Python backend queries the AI model with system context and message history.</p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="step-card p-4 rounded-4 bg-body border border-secondary border-opacity-25">
+                    <div class="step-number mx-auto mb-3 bg-success text-white rounded-circle d-flex align-items-center justify-content-center fw-bold fs-4">3</div>
+                    <h5 class="fw-bold mb-2">Receive Response</h5>
+                    <p class="text-secondary small mb-0">View formatted Markdown, copy code blocks with one click, or export the conversation.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- About Section -->
+<section id="about" class="py-5 bg-body-tertiary">
+    <div class="container py-4">
+        <div class="row align-items-center gy-4">
+            <div class="col-lg-6">
+                <span class="badge bg-warning bg-opacity-10 text-warning px-3 py-2 rounded-pill mb-2">About Project</span>
+                <h2 class="display-6 fw-bold mb-3">Designed for College Demos, Portfolios & Production</h2>
+                <p class="text-secondary">
+                    NextGen AI is built using Python 3.12, Flask, SQLAlchemy, and modern CSS3. It features a robust AI Provider Abstraction layer allowing seamless switching between OpenAI API and local fallback models.
+                </p>
+                <ul class="list-unstyled text-secondary d-flex flex-column gap-2 mb-4">
+                    <li><i class="fa-solid fa-circle-check text-success me-2"></i> Clean modular MVC & blueprint architecture</li>
+                    <li><i class="fa-solid fa-circle-check text-success me-2"></i> SQLite / PostgreSQL database readiness</li>
+                    <li><i class="fa-solid fa-circle-check text-success me-2"></i> Dockerized container support out of the box</li>
+                </ul>
+                <a href="{{ url_for('views.chat') }}" class="btn btn-primary-gradient rounded-pill px-4">Launch Chatbot</a>
+            </div>
+            <div class="col-lg-6 text-center">
+                <div class="p-4 bg-body rounded-4 border border-secondary border-opacity-25 shadow">
+                    <i class="fa-solid fa-code-commit text-primary display-1 mb-3"></i>
+                    <h4 class="fw-bold">100% Open & Extensible</h4>
+                    <p class="text-secondary small">Easily configure your API keys in <code>.env</code> and deploy on Render, Railway, or Docker.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Banner -->
+<section class="py-5 text-center text-white bg-primary-gradient">
+    <div class="container py-3">
+        <h2 class="fw-bold mb-3">Ready to Experience NextGen AI?</h2>
+        <p class="lead mb-4 text-white-50">Start chatting in seconds without any complicated setup.</p>
+        <a href="{{ url_for('views.chat') }}" class="btn btn-light btn-lg rounded-pill px-5 fw-bold shadow">Try It Now</a>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="py-4 bg-dark text-secondary border-top border-secondary border-opacity-25">
+    <div class="container">
+        <div class="row gy-4 align-items-center">
+            <div class="col-md-6">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <i class="fa-solid fa-brain-circuit text-primary"></i>
+                    <strong class="text-white">NextGen AI Assistant</strong>
+                </div>
+                <p class="small mb-0">Built with Python Flask, SQLAlchemy, Bootstrap 5, and OpenAI API.</p>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <div class="d-flex justify-content-md-end gap-3 mb-2">
+                    <a href="#hero" class="text-secondary text-decoration-none small">Home</a>
+                    <a href="#features" class="text-secondary text-decoration-none small">Features</a>
+                    <a href="#how-it-works" class="text-secondary text-decoration-none small">How It Works</a>
+                </div>
+                <p class="small mb-0">&copy; 2026 NextGen AI. All rights reserved.</p>
+            </div>
+        </div>
+    </div>
+</footer>
+{% endblock %}

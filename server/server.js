@@ -53,8 +53,12 @@ app.get('/api/health', (req, res) => {
 app.use(notFound);
 app.use(errorHandler);
 
-const PORT = process.env.PORT || 5000;
+if (!process.env.VERCEL) {
+  const PORT = process.env.PORT || 5000;
+  app.listen(PORT, () => {
+    console.log(`[ResumeIQ AI Server] Running on port ${PORT} (http://localhost:${PORT})`);
+  });
+}
 
-app.listen(PORT, () => {
-  console.log(`[ResumeIQ AI Server] Running on port ${PORT} (http://localhost:${PORT})`);
-});
+module.exports = app;
+

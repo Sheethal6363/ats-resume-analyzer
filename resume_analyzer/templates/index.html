@@ -1,0 +1,107 @@
+﻿{% extends "base.html" %}
+{% block title %}AI Resume Analyzer — Land Your Dream Job{% endblock %}
+
+{% block content %}
+<!-- ── Hero ─────────────────────────────────────────────────── -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-badge">✦ AI-Powered Resume Intelligence</div>
+    <h1 class="hero-title">
+      Analyse. Optimise.<br>
+      <span class="gradient-text">Get Hired.</span>
+    </h1>
+    <p class="hero-subtitle">
+      Upload your resume and get an instant AI-powered score, skill extraction,
+      job description matching, and actionable improvement tips — in seconds.
+    </p>
+    <div class="d-flex justify-content-center gap-3 flex-wrap">
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for('dashboard.index') }}" class="btn-primary-gradient">
+          🚀 Go to Dashboard
+        </a>
+      {% else %}
+        <a href="{{ url_for('auth.signup') }}" class="btn-primary-gradient">
+          🚀 Analyse My Resume
+        </a>
+        <a href="{{ url_for('auth.login') }}" class="btn-outline-gradient">
+          Sign In
+        </a>
+      {% endif %}
+    </div>
+
+    <!-- Hero visual pill stats -->
+    <div class="d-flex justify-content-center gap-4 mt-5 flex-wrap">
+      <div style="text-align:center">
+        <div style="font-size:1.8rem;font-weight:900" class="gradient-text">100%</div>
+        <div style="font-size:0.8rem;color:var(--text-muted)">Offline Mode</div>
+      </div>
+      <div style="width:1px;background:var(--border-color)"></div>
+      <div style="text-align:center">
+        <div style="font-size:1.8rem;font-weight:900" class="gradient-text">5</div>
+        <div style="font-size:0.8rem;color:var(--text-muted)">Score Dimensions</div>
+      </div>
+      <div style="width:1px;background:var(--border-color)"></div>
+      <div style="text-align:center">
+        <div style="font-size:1.8rem;font-weight:900" class="gradient-text">PDF+DOCX</div>
+        <div style="font-size:0.8rem;color:var(--text-muted)">Supported</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Features Grid ─────────────────────────────────────────── -->
+<section style="padding:3rem 0 5rem">
+  <div class="container">
+    <div style="text-align:center;margin-bottom:3rem">
+      <h2 style="font-size:1.9rem;font-weight:800">Everything You Need to Land the Job</h2>
+      <p style="color:var(--text-secondary);margin-top:0.5rem">
+        A complete resume intelligence toolkit — no API key required.
+      </p>
+    </div>
+
+    <div class="row g-4">
+      {% set features = [
+        ("📊", "Resume Score", "Get a detailed score out of 100 across 5 dimensions: keywords, structure, action verbs, readability, and ATS compatibility."),
+        ("🔍", "Skill Extraction", "AI extracts 100+ technical and soft skills from your resume using NLP, displayed as interactive tags."),
+        ("🎯", "JD Matching", "Paste any job description and instantly see your match percentage, matched keywords, and what's missing."),
+        ("💡", "Smart Suggestions", "Receive prioritised, actionable tips to improve your resume — from adding metrics to fixing structure."),
+        ("🤖", "AI Feedback", "Connect your OpenAI key for GPT-powered qualitative feedback, or use our offline rule-based engine."),
+        ("📱", "ATS Checker", "See if your resume is compatible with Applicant Tracking Systems — avoid common formatting pitfalls."),
+        ("📜", "Resume History", "Every analysis is saved to your personal dashboard so you can track improvement over time."),
+        ("🌙", "Dark Mode", "Switch between light and dark themes with one click. Your preference is saved automatically."),
+      ] %}
+
+      {% for icon, title, desc in features %}
+      <div class="col-md-6 col-lg-3 fade-in-up" style="animation-delay:{{ loop.index0 * 0.05 }}s">
+        <div class="glass-card h-100" style="padding:1.5rem">
+          <div class="feature-icon">{{ icon }}</div>
+          <h3 style="font-size:1rem;font-weight:700;margin-bottom:0.5rem">{{ title }}</h3>
+          <p style="font-size:0.85rem;color:var(--text-secondary);line-height:1.6">{{ desc }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- CTA Banner -->
+    <div class="glass-card mt-5" style="background:var(--brand-gradient);border:none;text-align:center;padding:3rem">
+      <h2 style="color:#fff;font-weight:800;margin-bottom:0.75rem">
+        Ready to transform your resume?
+      </h2>
+      <p style="color:rgba(255,255,255,0.85);margin-bottom:1.5rem">
+        Free to use. No credit card required. Works offline with no API key.
+      </p>
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for('dashboard.index') }}"
+           style="background:#fff;color:#6366f1;padding:0.75rem 2rem;border-radius:50px;font-weight:700;text-decoration:none;display:inline-block">
+          Go to Dashboard →
+        </a>
+      {% else %}
+        <a href="{{ url_for('auth.signup') }}"
+           style="background:#fff;color:#6366f1;padding:0.75rem 2rem;border-radius:50px;font-weight:700;text-decoration:none;display:inline-block">
+          Get Started Free →
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

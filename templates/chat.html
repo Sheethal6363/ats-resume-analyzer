@@ -1,0 +1,297 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Assistant Chatbot Dashboard - NextGen AI{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/chat.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="chat-app-wrapper d-flex min-vh-100 overflow-hidden">
+
+    <!-- Sidebar Drawer -->
+    <aside class="chat-sidebar d-flex flex-column border-end border-secondary border-opacity-25 bg-body-tertiary" id="chatSidebar">
+        <!-- Sidebar Header -->
+        <div class="sidebar-header p-3 border-bottom border-secondary border-opacity-25 d-flex align-items-center justify-content-between">
+            <a href="{{ url_for('views.landing') }}" class="d-flex align-items-center gap-2 text-decoration-none">
+                <div class="brand-icon sm">
+                    <i class="fa-solid fa-brain-circuit"></i>
+                </div>
+                <span class="brand-text fs-5">NextGen <span class="text-gradient">AI</span></span>
+            </a>
+            <!-- Mobile Close Sidebar Button -->
+            <button class="btn btn-icon d-lg-none" id="closeSidebarBtn">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- New Chat Button -->
+        <div class="p-3">
+            <button class="btn btn-primary-gradient w-100 rounded-pill py-2 shadow-sm d-flex align-items-center justify-content-center gap-2" id="newChatBtn">
+                <i class="fa-solid fa-plus"></i>
+                <span class="fw-semibold">New Chat</span>
+            </button>
+        </div>
+
+        <!-- Search Input -->
+        <div class="px-3 mb-2">
+            <div class="input-group input-group-sm">
+                <span class="input-group-text bg-body border-secondary border-opacity-25 text-secondary">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </span>
+                <input type="text" class="form-control bg-body border-secondary border-opacity-25 shadow-none" id="searchChatInput" placeholder="Search chats...">
+            </div>
+        </div>
+
+        <!-- Conversation History Categorized List -->
+        <div class="sidebar-history flex-grow-1 overflow-y-auto px-2 py-2" id="conversationList">
+            <div class="text-center py-4 text-secondary small d-none" id="historySpinner">
+                <div class="spinner-border spinner-border-sm mb-2" role="status"></div>
+                <div>Loading conversations...</div>
+            </div>
+            <!-- Dynamic grouped content will be rendered here by chat.js -->
+        </div>
+
+        <!-- Sidebar Footer & User Profile -->
+        <div class="sidebar-footer p-3 border-top border-secondary border-opacity-25 bg-body">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <!-- Theme Toggle -->
+                <button class="btn btn-sm btn-outline-secondary rounded-pill w-100 d-flex align-items-center justify-content-center gap-2" id="sidebarThemeToggle">
+                    <i class="fa-solid fa-moon" id="sidebarThemeIcon"></i>
+                    <span id="sidebarThemeText">Dark Mode</span>
+                </button>
+            </div>
+
+            <!-- User Info Bar -->
+            <div class="d-flex align-items-center justify-content-between" id="userProfileBar">
+                <div class="d-flex align-items-center gap-2 overflow-hidden">
+                    <div class="avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold" id="userAvatar">
+                        G
+                    </div>
+                    <div class="text-truncate">
+                        <div class="fw-semibold small text-truncate" id="usernameDisplay">Guest User</div>
+                        <small class="text-secondary fs-xs d-block" id="userStatusDisplay">Active Session</small>
+                    </div>
+                </div>
+                <div class="dropdown">
+                    <button class="btn btn-icon btn-sm" type="button" data-bs-toggle="dropdown">
+                        <i class="fa-solid fa-ellipsis-vertical"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-secondary border-opacity-25">
+                        <li><a class="dropdown-menu-item dropdown-item small" href="#" data-bs-toggle="modal" data-bs-target="#settingsModal"><i class="fa-solid fa-gear me-2"></i> Settings</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li id="authActionContainer">
+                            <a class="dropdown-item small text-primary" href="{{ url_for('views.login') }}"><i class="fa-solid fa-right-to-bracket me-2"></i> Log In</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Sidebar Overlay for Mobile -->
+    <div class="sidebar-overlay d-lg-none" id="sidebarOverlay"></div>
+
+    <!-- Main Chat Window Area -->
+    <main class="chat-main flex-grow-1 d-flex flex-column bg-body">
+
+        <!-- Chat Header Bar -->
+        <header class="chat-header px-3 py-2 border-bottom border-secondary border-opacity-25 d-flex align-items-center justify-content-between sticky-top bg-body bg-opacity-75 backdrop-blur">
+            <div class="d-flex align-items-center gap-3">
+                <!-- Mobile Toggle Button -->
+                <button class="btn btn-icon d-lg-none" id="mobileSidebarToggle" title="Open Sidebar">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                
+                <div>
+                    <h6 class="mb-0 fw-bold d-flex align-items-center gap-2" id="currentChatTitle">
+                        <span>New Chat</span>
+                        <button class="btn btn-icon btn-xs text-secondary ms-1" id="renameCurrentChatBtn" title="Rename Title">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </button>
+                    </h6>
+                    <small class="text-success fs-xs d-flex align-items-center gap-1">
+                        <span class="status-indicator online"></span> NextGen AI Active
+                    </small>
+                </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-outline-secondary btn-sm rounded-pill d-none d-sm-inline-flex align-items-center gap-1" id="exportChatBtn" title="Export Chat Log">
+                    <i class="fa-solid fa-download"></i>
+                    <span class="d-none d-md-inline">Export</span>
+                </button>
+                <button class="btn btn-outline-danger btn-sm rounded-pill d-none d-sm-inline-flex align-items-center gap-1" id="deleteCurrentChatBtn" title="Delete Conversation">
+                    <i class="fa-solid fa-trash"></i>
+                </button>
+                <button class="btn btn-icon btn-sm" data-bs-toggle="modal" data-bs-target="#settingsModal" title="Settings">
+                    <i class="fa-solid fa-sliders"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Messages Scrollable Body -->
+        <div class="chat-messages-container flex-grow-1 overflow-y-auto p-3 p-md-4" id="chatMessages">
+            
+            <!-- Welcome Screen (Default empty state) -->
+            <div class="welcome-screen max-w-700 mx-auto text-center py-5" id="welcomeScreen">
+                <div class="welcome-icon mx-auto mb-3">
+                    <i class="fa-solid fa-brain-circuit"></i>
+                </div>
+                <h3 class="fw-bold mb-2">How can I help you today?</h3>
+                <p class="text-secondary small mb-4">Select an example prompt below or start typing your own question.</p>
+
+                <!-- Preset Example Chips -->
+                <div class="row g-2 justify-content-center text-start mb-4">
+                    <div class="col-md-6">
+                        <button class="prompt-chip w-100 p-3 text-start rounded-4 bg-body-tertiary border border-secondary border-opacity-25" data-prompt="Explain machine learning in simple terms">
+                            <div class="fw-semibold small text-primary mb-1"><i class="fa-solid fa-robot me-2"></i> Machine Learning</div>
+                            <div class="text-secondary fs-xs text-truncate">Explain machine learning in simple terms</div>
+                        </button>
+                    </div>
+                    <div class="col-md-6">
+                        <button class="prompt-chip w-100 p-3 text-start rounded-4 bg-body-tertiary border border-secondary border-opacity-25" data-prompt="Help me write Python code for a web scraper">
+                            <div class="fw-semibold small text-success mb-1"><i class="fa-solid fa-code me-2"></i> Python Coding</div>
+                            <div class="text-secondary fs-xs text-truncate">Help me write Python code for a web scraper</div>
+                        </button>
+                    </div>
+                    <div class="col-md-6">
+                        <button class="prompt-chip w-100 p-3 text-start rounded-4 bg-body-tertiary border border-secondary border-opacity-25" data-prompt="Give me 4 great college project ideas">
+                            <div class="fw-semibold small text-warning mb-1"><i class="fa-solid fa-lightbulb me-2"></i> Project Ideas</div>
+                            <div class="text-secondary fs-xs text-truncate">Give me 4 great college project ideas</div>
+                        </button>
+                    </div>
+                    <div class="col-md-6">
+                        <button class="prompt-chip w-100 p-3 text-start rounded-4 bg-body-tertiary border border-secondary border-opacity-25" data-prompt="Explain REST APIs and HTTP methods">
+                            <div class="fw-semibold small text-info mb-1"><i class="fa-solid fa-network-wired me-2"></i> REST APIs</div>
+                            <div class="text-secondary fs-xs text-truncate">Explain REST APIs and HTTP methods</div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dynamic Messages List -->
+            <div id="messagesList" class="d-flex flex-column gap-4 max-w-850 mx-auto"></div>
+
+            <!-- Animated Typing/Thinking Indicator -->
+            <div class="typing-indicator-box max-w-850 mx-auto mt-3 d-none" id="typingIndicator">
+                <div class="d-flex align-items-center gap-2 text-secondary small p-3 rounded-4 bg-body-tertiary border border-secondary border-opacity-25 fit-content">
+                    <i class="fa-solid fa-robot text-primary fa-spin-pulse"></i>
+                    <span class="fw-semibold">AI is thinking</span>
+                    <div class="dots-loader ms-1">
+                        <span>.</span><span>.</span><span>.</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Sticky Chat Input Bar -->
+        <div class="chat-input-area p-3 border-top border-secondary border-opacity-25 bg-body">
+            <div class="max-w-850 mx-auto position-relative">
+                <form id="chatForm" class="chat-form rounded-4 p-2 bg-body-tertiary border border-secondary border-opacity-25 shadow-sm">
+                    <div class="d-flex align-items-end gap-2">
+                        <!-- Auto-expanding Textarea -->
+                        <textarea 
+                            id="userInputTextarea" 
+                            class="form-control bg-transparent border-0 shadow-none text-body p-2 fs-6" 
+                            placeholder="Ask anything..." 
+                            rows="1" 
+                            maxlength="2000"
+                            required></textarea>
+                        
+                        <!-- Voice Input Button -->
+                        <button type="button" class="btn btn-icon btn-sm text-secondary hover-primary rounded-circle" id="micBtn" title="Voice Input (Speech-to-Text)">
+                            <i class="fa-solid fa-microphone" id="micIcon"></i>
+                        </button>
+
+                        <!-- Send Message Button -->
+                        <button type="submit" class="btn btn-primary-gradient rounded-circle d-flex align-items-center justify-content-center p-2" id="sendBtn" style="width: 40px; height: 40px;" title="Send Message">
+                            <i class="fa-solid fa-paper-plane fs-6"></i>
+                        </button>
+                    </div>
+
+                    <!-- Input Footer Info & Char Counter -->
+                    <div class="d-flex justify-content-between align-items-center px-2 pt-1 border-top border-secondary border-opacity-10 mt-1 fs-xs text-secondary">
+                        <span class="small" id="voiceStatusText">Press Enter to send, Shift + Enter for new line</span>
+                        <span id="charCounter">0 / 2000</span>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<!-- Modal: Rename Conversation -->
+<div class="modal fade" id="renameModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-body border border-secondary border-opacity-25 rounded-4">
+            <div class="modal-header border-bottom border-secondary border-opacity-25">
+                <h5 class="modal-title fw-bold">Rename Chat</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label for="newTitleInput" class="form-label small fw-semibold">New Title</label>
+                    <input type="text" class="form-control bg-body-tertiary border-secondary border-opacity-25" id="newTitleInput" placeholder="Enter conversation title...">
+                </div>
+            </div>
+            <div class="modal-footer border-top border-secondary border-opacity-25">
+                <button type="button" class="btn btn-outline-secondary rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary-gradient rounded-pill px-4" id="saveTitleBtn">Save Title</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Delete Confirmation -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-body border border-secondary border-opacity-25 rounded-4">
+            <div class="modal-header border-bottom border-secondary border-opacity-25">
+                <h5 class="modal-title fw-bold text-danger"><i class="fa-solid fa-triangle-exclamation me-2"></i> Delete Conversation</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-0">Are you sure you want to delete this conversation? This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer border-top border-secondary border-opacity-25">
+                <button type="button" class="btn btn-outline-secondary rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger rounded-pill px-4" id="confirmDeleteBtn">Delete</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Settings -->
+<div class="modal fade" id="settingsModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-body border border-secondary border-opacity-25 rounded-4">
+            <div class="modal-header border-bottom border-secondary border-opacity-25">
+                <h5 class="modal-title fw-bold"><i class="fa-solid fa-sliders me-2"></i> App Settings</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">AI Model Provider</label>
+                    <input type="text" class="form-control bg-body-tertiary border-secondary border-opacity-25" value="OpenAI / Smart Context AI Engine" readonly>
+                    <small class="text-secondary fs-xs">Configured via <code>.env</code> file in server root.</small>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Context Window Size</label>
+                    <input type="text" class="form-control bg-body-tertiary border-secondary border-opacity-25" value="10 Messages Memory" readonly>
+                </div>
+            </div>
+            <div class="modal-footer border-top border-secondary border-opacity-25">
+                <button type="button" class="btn btn-primary-gradient rounded-pill px-4" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+{% endblock %}

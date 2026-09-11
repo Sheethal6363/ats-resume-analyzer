@@ -1,0 +1,293 @@
+﻿{% extends "base.html" %}
+{% block title %}Analysis Results — {{ analysis.original_filename }}{% endblock %}
+
+{% block content %}
+<div class="container" style="padding:2.5rem 0 4rem">
+
+  <!-- Page header -->
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div>
+      <a href="{{ url_for('dashboard.index') }}"
+         style="color:var(--text-muted);font-size:0.85rem;text-decoration:none">
+        ← Back to Dashboard
+      </a>
+      <h1 style="font-size:1.5rem;font-weight:800;margin-top:0.3rem">
+        📄 {{ analysis.original_filename }}
+      </h1>
+      <p style="color:var(--text-muted);font-size:0.82rem">
+        Analysed on {{ analysis.uploaded_at.strftime('%d %b %Y at %I:%M %p') }}
+        {% if analysis.ai_feedback %}&nbsp;·&nbsp;
+          <span style="color:#10b981;font-weight:600">✨ AI-Enhanced</span>
+        {% else %}&nbsp;·&nbsp;
+          <span style="color:var(--brand-primary);font-weight:600">⚡ Offline Mode</span>
+        {% endif %}
+      </p>
+    </div>
+    <!-- Delete button -->
+    <form method="POST" action="{{ url_for('resume.delete', analysis_id=analysis.id) }}"
+          onsubmit="return confirm('Delete this analysis? This cannot be undone.')">
+      <button type="submit"
+              style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);
+                     color:#ef4444;padding:0.45rem 1rem;border-radius:var(--radius-sm);
+                     font-size:0.82rem;font-weight:600;cursor:pointer;">
+        🗑 Delete
+      </button>
+    </form>
+  </div>
+
+  <div class="row g-4">
+
+    <!-- ── Left Column ──────────────────────────────────────── -->
+    <div class="col-lg-4">
+
+      <!-- Overall Score Ring -->
+      <div class="glass-card text-center fade-in-up">
+        <h2 class="section-title" style="justify-content:center">Overall Score</h2>
+
+        <div class="score-ring-wrapper">
+          <div class="score-ring">
+            <svg viewBox="0 0 160 160" width="160" height="160">
+              <circle class="score-ring-bg" cx="80" cy="80" r="70"/>
+              <circle class="score-ring-fill {{ score_label.css_class }}"
+                      cx="80" cy="80" r="70"
+                      data-score="{{ analysis.overall_score }}"/>
+            </svg>
+            <div class="score-ring-text">
+              <div class="score-number {{ score_label.css_class }}">
+                {{ analysis.overall_score }}
+              </div>
+              <div class="score-label-sm">/100</div>
+              <div style="font-size:1.2rem;margin-top:0.2rem">
+                {{ score_label.emoji }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="font-size:1.1rem;font-weight:700;margin-bottom:0.3rem"
+             class="{{ score_label.css_class }}">
+          {{ score_label.label }}
+        </div>
+        <p style="font-size:0.82rem;color:var(--text-muted)">
+          Based on 5 scoring dimensions
+        </p>
+
+        <!-- Score Breakdown Bars -->
+        <div class="score-breakdown" style="text-align:left;margin-top:1.5rem">
+          {% set score_items = [
+            ("🔍 Keywords & Skills", analysis.keyword_score, weights.keyword_score),
+            ("🗂 Structure",         analysis.structure_score, weights.structure_score),
+            ("💪 Action Verbs",      analysis.action_verb_score, weights.action_verb_score),
+            ("📖 Readability",       analysis.readability_score, weights.readability_score),
+            ("🤖 ATS Score",         analysis.ats_score, weights.ats_score),
+          ] %}
+          {% for label, score, weight in score_items %}
+          <div class="score-item">
+            <div class="score-item-header">
+              <span>{{ label }}</span>
+              <span style="font-weight:700">{{ score }}<span style="color:var(--text-muted);font-weight:400">/100</span></span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" data-value="{{ score }}"></div>
+            </div>
+            <div style="font-size:0.7rem;color:var(--text-muted);margin-top:0.2rem">
+              Weight: {{ weight }}%
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Detected Sections -->
+      <div class="glass-card mt-4 fade-in-up delay-1">
+        <h2 class="section-title">📑 Detected Sections</h2>
+        <div>
+          {% for section_name in sections_data.keys() %}
+          <span class="section-badge">✓ {{ section_name | title }}</span>
+          {% endfor %}
+          {% if not sections_data %}
+          <p style="color:var(--text-muted);font-size:0.85rem">No sections detected.</p>
+          {% endif %}
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── Right Column ─────────────────────────────────────── -->
+    <div class="col-lg-8">
+
+      <!-- Skills -->
+      <div class="glass-card fade-in-up delay-1">
+        <h2 class="section-title">🛠 Extracted Skills</h2>
+
+        {% if skills_data.technical %}
+        <div class="mb-3">
+          <div style="font-size:0.8rem;font-weight:600;color:var(--text-muted);margin-bottom:0.5rem;
+                      text-transform:uppercase;letter-spacing:0.05em">
+            Technical Skills ({{ skills_data.technical | length }})
+          </div>
+          <div class="skills-container">
+            {% for skill in skills_data.technical %}
+            <span class="skill-tag skill-tag-tech">⚙️ {{ skill }}</span>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        {% if skills_data.soft %}
+        <div class="mb-3">
+          <div style="font-size:0.8rem;font-weight:600;color:var(--text-muted);margin-bottom:0.5rem;
+                      text-transform:uppercase;letter-spacing:0.05em">
+            Soft Skills ({{ skills_data.soft | length }})
+          </div>
+          <div class="skills-container">
+            {% for skill in skills_data.soft %}
+            <span class="skill-tag skill-tag-soft">🌟 {{ skill }}</span>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        {% if skills_data.action_verbs %}
+        <div>
+          <div style="font-size:0.8rem;font-weight:600;color:var(--text-muted);margin-bottom:0.5rem;
+                      text-transform:uppercase;letter-spacing:0.05em">
+            Action Verbs ({{ skills_data.action_verbs | length }})
+          </div>
+          <div class="skills-container">
+            {% for verb in skills_data.action_verbs %}
+            <span class="skill-tag"
+                  style="background:rgba(6,182,212,0.1);border:1px solid rgba(6,182,212,0.25);
+                         color:var(--brand-accent)">
+              {{ verb }}
+            </span>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        {% if not skills_data.technical and not skills_data.soft %}
+        <p style="color:var(--text-muted);font-size:0.9rem">
+          No skills detected. Add a dedicated Skills section to your resume.
+        </p>
+        {% endif %}
+      </div>
+
+      <!-- JD Matching (only if JD was provided) -->
+      {% if analysis.jd_match_score is not none %}
+      <div class="glass-card mt-4 fade-in-up delay-2">
+        <h2 class="section-title">🎯 Job Description Match</h2>
+
+        <div class="d-flex align-items-center gap-4 mb-4 flex-wrap">
+          <div>
+            <div class="match-score-big">{{ analysis.jd_match_score }}%</div>
+            <div style="font-size:0.82rem;color:var(--text-muted)">Overall Match</div>
+          </div>
+          <div style="flex:1">
+            <div class="progress-track" style="height:14px">
+              <div class="progress-fill" data-value="{{ analysis.jd_match_score }}"
+                   style="background:{% if analysis.jd_match_score >= 60 %}var(--score-excellent)
+                          {% elif analysis.jd_match_score >= 40 %}var(--score-average)
+                          {% else %}var(--score-weak){% endif %}">
+              </div>
+            </div>
+            <div style="font-size:0.75rem;color:var(--text-muted);margin-top:0.3rem">
+              {% if analysis.jd_match_score >= 60 %}Strong match — you're a great candidate!
+              {% elif analysis.jd_match_score >= 40 %}Moderate match — add more JD keywords.
+              {% else %}Low match — tailor your resume to this role.{% endif %}
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-3">
+          {% if matched_keywords %}
+          <div class="col-md-6">
+            <div style="font-size:0.82rem;font-weight:600;color:#10b981;margin-bottom:0.5rem">
+              ✅ Matched Keywords ({{ matched_keywords | length }})
+            </div>
+            <div class="skills-container">
+              {% for kw in matched_keywords[:15] %}
+              <span class="skill-tag skill-tag-matched">{{ kw }}</span>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+
+          {% if missing_keywords %}
+          <div class="col-md-6">
+            <div style="font-size:0.82rem;font-weight:600;color:#ef4444;margin-bottom:0.5rem">
+              ❌ Missing Keywords ({{ missing_keywords | length }})
+            </div>
+            <div class="skills-container">
+              {% for kw in missing_keywords[:15] %}
+              <span class="skill-tag skill-tag-missing">{{ kw }}</span>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- AI Feedback -->
+      {% if analysis.ai_feedback %}
+      <div class="glass-card mt-4 fade-in-up delay-2"
+           style="border-left:4px solid var(--brand-accent)">
+        <h2 class="section-title">
+          ✨ AI-Powered Feedback
+          <span style="font-size:0.72rem;background:rgba(6,182,212,0.15);
+                       color:var(--brand-accent);padding:0.2rem 0.6rem;border-radius:50px;
+                       font-weight:600">GPT</span>
+        </h2>
+        <div style="font-size:0.9rem;line-height:1.8;color:var(--text-secondary)">
+          {{ analysis.ai_feedback | nl2br | safe }}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- AI Summary Rewrite (bonus) -->
+      {% if analysis.ai_summary_rewrite %}
+      <div class="glass-card mt-4 fade-in-up delay-2"
+           style="border-left:4px solid var(--brand-secondary)">
+        <h2 class="section-title">
+          🖊 AI-Rewritten Summary
+          <span style="font-size:0.72rem;background:rgba(139,92,246,0.15);
+                       color:var(--brand-secondary);padding:0.2rem 0.6rem;border-radius:50px;
+                       font-weight:600">Bonus</span>
+        </h2>
+        <div style="font-size:0.9rem;line-height:1.8;color:var(--text-secondary);
+                    font-style:italic;padding:1rem;background:rgba(139,92,246,0.05);
+                    border-radius:var(--radius-sm)">
+          "{{ analysis.ai_summary_rewrite }}"
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Improvement Suggestions -->
+      {% if suggestions %}
+      <div class="glass-card mt-4 fade-in-up delay-3">
+        <h2 class="section-title">💡 Improvement Suggestions</h2>
+        {% for tip in suggestions %}
+        <div class="suggestion-item">{{ tip }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+    </div><!-- end right col -->
+  </div><!-- end row -->
+
+  <!-- Upload another -->
+  <div style="text-align:center;margin-top:3rem">
+    <a href="{{ url_for('dashboard.index') }}" class="btn-primary-gradient">
+      ↑ Analyse Another Resume
+    </a>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// nl2br is not built into Jinja by default — add the filter in app.py
+// This inline script handles the score ring after DOM loads (already in main.js)
+</script>
+{% endblock %}
